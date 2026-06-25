@@ -24,7 +24,7 @@ int main() {
 
     // Langkah 1: minta 1000 kamar kecil sekaligus (64 byte tiap kamar)
     for (int i = 0; i < JUMLAH; i++) {
-        kamar[i] = malloc(64);
+        kamar[i] = malloc(64); // minta kamar 64 byte
         if (kamar[i] == NULL) {
             printf("Gagal alokasi ke-%d\n", i);
             return 1;
@@ -58,6 +58,17 @@ int main() {
         free(kamar[i]);
     }
     cetak_status("Setelah semua kamar dibersihkan");
+    
+    // heap total masih 212992
+    // yang masih dipakai allocator/internal bookkeeping cuma sekitar 2256
+    // sisanya 210736 itu sudah bebas, tapi masih ditahan glibc, belum dikembalikan ke OS
+
+    //Soal Jumlah chunk bebas juga jangan terlalu diartikan harfiah sebagai “semua blok kosong kelihatan satu-satu”, karena:
+    // glibc punya tcache, bins, top chunk
+    // mallinfo2() itu statistik internal, bukan peta memori yang super intuitif
+
+    // free() bukan berarti memori langsung hilang dari proses.
+    // free() cuma bilang: “chunk ini boleh dipakai lagi oleh malloc berikutnya.”
 
     return 0;
 }

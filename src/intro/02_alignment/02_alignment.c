@@ -7,10 +7,10 @@
 int main() {
     // Minta 4 "kamar" dengan ukuran user berbeda-beda secara sengaja:
     // 1, 10, 15, 24 byte -- semua ini menurut teori jatuh di chunk 32 byte
-    void *p1 = malloc(1);   // diminta 1 byte
-    void *p2 = malloc(10);  // diminta 10 byte
-    void *p3 = malloc(15);  // diminta 15 byte (kasus yang kita bahas sebelumnya)
-    void *p4 = malloc(24);  // diminta 24 byte (batas atas chunk 32 byte)
+    void *p1 = malloc(1);   // diminta 1 byte (9 karena 1 + 8 header = 9, dibulatkan ke 16)
+    void *p2 = malloc(10);  // diminta 10 byte (18 karena 10 + 8 header = 18, dibulatkan ke 32)
+    void *p3 = malloc(15);  // diminta 15 byte (23 karena 15 + 8 header = 23, dibulatkan ke 32)
+    void *p4 = malloc(24);  // diminta 24 byte (32 karena 24 + 8 header = 32, dibulatkan ke 32)
 
     // Cek semua berhasil (idealnya tiap malloc dicek sendiri,
     // disingkat di sini demi keringkasan tutorial)
@@ -40,6 +40,11 @@ int main() {
     // membulatkan semua ke chunk minimum yang sama (MINSIZE 32 byte)
     // NOTE: angka pasti bisa beda tergantung versi glibc / opsi kompilasi,
     // tapi pola "dibulatkan ke kelipatan 16" akan selalu terlihat.
+
+    // Jadi hasil 32 artinya:
+    // p1 mulai di alamat 0x1000
+    // p2 mulai 32 byte setelah p1
+    // berarti area chunk milik p1 memakan jarak 32 byte sampai chunk berikutnya
 
     // Bersihkan semua kamar yang dipakai
     free(p1);
